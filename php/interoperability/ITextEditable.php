@@ -4,6 +4,7 @@ namespace ship\interoperability;
 
 use Exception;
 use ship\protocols\ModifyProtocol;
+use ship\protocols\Protocol;
 use ship\views\View;
 
 /**
@@ -24,9 +25,11 @@ interface ITextEditable {
      * @param string $field The field that is accessed.
      * @param int $language The language.
      * @param View $view The view triggering the change.
-     * @return ModifyProtocol
+     * @param Protocol|null $protocol Some protocol to extend.
+     * @return ModifyProtocol|null
      */
-    public function getChangeProtocol(string $field, int $language, View $view) : ModifyProtocol;
+    public function getChangeProtocol(string $field, int $language, View $view,
+                                      Protocol|null $protocol = null) : ModifyProtocol|null;
 
     /**
      * Create linkable text.
