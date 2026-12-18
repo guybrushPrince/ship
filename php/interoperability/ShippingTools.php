@@ -14,6 +14,17 @@ class ShippingTools {
     private const JSON_PARAMETERS = JSON_HEX_QUOT | JSON_HEX_TAG;
 
     /**
+     * Check if a given string (or null) is JSON.
+     * @param string|null $string The string to check.
+     * @return bool
+     */
+    public static function isJson(string|null $string) : bool {
+        if ($string === null) return false;
+        json_decode($string);
+        return (json_last_error() == JSON_ERROR_NONE);
+    }
+
+    /**
      * Encodes the given object to a JSON string.
      * @param array|string|float|int|bool $object The object.
      * @return string
@@ -45,6 +56,22 @@ class ShippingTools {
     }
 
     /**
+     * Interprets a value as a special type of {@link DataType}.
+     * @param int $type The type (as one of {@link DataType}).
+     * @param array|string|null $value The value.
+     * @return array|string|int|float|bool|null
+     */
+    public static function asTypeOf(int $type, array|string|null $value) : array|string|int|float|bool|null {
+        return match ($type) {
+            DataType::INTEGER => intval($value),
+            DataType::FLOAT => floatval($value),
+            DataType::DOUBLE => doubleval($value),
+            DataType::BOOLEAN => boolval($value),
+            default => $value,
+        };
+    }
+
+    /**
      * Checks if a string starts with a substring.
      * @param string $needle The string to search.
      * @param string $haystack The string to search in.
@@ -64,6 +91,16 @@ class ShippingTools {
     public static function endsWith(string $needle, string $haystack) : bool {
         $length = strlen($needle);
         return $length === 0 || (substr($haystack, -$length) === $needle);
+    }
+
+    /**
+     * Checks if a string contains a substring.
+     * @param string $needle The string to search.
+     * @param string $haystack The string to search in.
+     * @return bool
+     */
+    public static function contains(string $needle, string $haystack) : bool {
+        return stripos($haystack, $needle) !== false;
     }
 
     /**
@@ -222,6 +259,22 @@ class ShippingTools {
             }
             return (get_class($a) !== get_class($obj)) || ($aKey !== $oKey);
         });
+    }
+
+    /**
+     * Rekeys each numeric array recursively.
+     * @param array $array The array.
+     * @return array
+     */
+    public static function reKeyArray(array $array) : array {
+        if (self::hasStringKeys($array)) {
+            $array = array_values($array);
+        }
+        $copy = [];
+        foreach ($array as $key => $element) {
+            $copy[$key] = (is_array($element) ? self::reKeyArray($element) : $element);
+        }
+        return $copy;
     }
 
     /**
